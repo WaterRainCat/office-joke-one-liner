@@ -39,9 +39,11 @@ def validate(line: str) -> None:
 
     Format gates: non-blank, single line, 1-199 characters, exactly one
     sentence -- one terminal period, no sentence break (". ") inside, no
-    other sentence terminator (! or ?). Language gate: ASCII English
-    only. Subject gate: the line must name something plainly about
-    office life, so an off-topic joke cannot pass.
+    other sentence terminator (! or ?), no double spaces. Language gate:
+    ASCII English only. Subject gate: the line must name something
+    plainly about office life, so an off-topic joke cannot pass -- and
+    it must name at least two distinct office words, so a single
+    throwaway keyword cannot carry an otherwise off-topic line.
     """
     if not line or not line.strip():
         raise ValueError("entry line must not be blank")
@@ -60,10 +62,15 @@ def validate(line: str) -> None:
     body = line[:-1]  # strip the terminal period
     if ". " in body or "!" in line or "?" in line:
         raise ValueError("entry must be a single sentence")
-    if not any(word in line.lower() for word in OFFICE_WORDS):
+    if line.count(".") != 1:
+        raise ValueError("entry must contain exactly one period")
+    if "  " in line:
+        raise ValueError("entry must not contain double spaces")
+    hits = [word for word in OFFICE_WORDS if word in line.lower()]
+    if len(hits) < 2:
         raise ValueError(
-            "entry must be plainly about office life "
-            f"(one of: {', '.join(OFFICE_WORDS)})"
+            "entry must name at least two distinct office words "
+            f"(found: {', '.join(hits) or 'none'})"
         )
 
 
